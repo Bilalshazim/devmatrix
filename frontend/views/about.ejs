@@ -1,0 +1,48 @@
+<%- include('partials/header', { title, user, activeNav: 'about' }) %>
+
+<section class="section section-tint-blue">
+  <div class="container">
+    <div class="section-head" style="max-width: 720px;">
+      <span class="eyebrow">About DevMatrix</span>
+      <h1 class="section-title">A single portal for your whole project, start to finish</h1>
+      <p style="color: rgba(255,255,255,0.68); font-size: var(--font-size-lg); margin: 0;">
+        DevMatrix is where clients request web development, CRM, and admin panel work, see firm
+        pricing before anything starts, and track every milestone until delivery &mdash; no more
+        status updates buried in email threads.
+      </p>
+    </div>
+
+    <div class="about-block">
+      <div class="card">
+        <h3 style="margin-bottom: var(--space-4);">Transparent scoping</h3>
+        <p>Every request gets reviewed and priced before work begins. You approve the price, so there are no surprise invoices.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: var(--space-4);">Real-time tracking</h3>
+        <p>Progress bars and milestone notes update as work happens, so you always know exactly where your project stands.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: var(--space-4);">One place for everything</h3>
+        <p>Invoices, deliverables, and revision requests all live in your dashboard &mdash; nothing scattered across email or chat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: var(--space-11);">
+      <h2 style="margin-bottom: var(--space-6);">Have a project in mind?</h2>
+      <p style="color: rgba(255,255,255,0.65); max-width: 480px; margin: 0 auto var(--space-8);">
+        Create an account and submit your request &mdash; we'll follow up with a quote.
+      </p>
+      <div style="display:flex; gap: var(--space-7); justify-content:center; flex-wrap:wrap;">
+        <a href="/login"><button class="btn btn-primary" type="button">Get started</button></a>
+        <a href="/contact"><button class="btn btn-secondary" type="button">Contact us</button></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/footer') %>

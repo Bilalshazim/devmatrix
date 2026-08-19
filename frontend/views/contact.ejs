@@ -1,0 +1,62 @@
+<%- include('partials/header', { title, user, activeNav: 'contact' }) %>
+
+<section class="section section-tint-amber">
+  <div class="container">
+    <div class="section-head" style="max-width: 640px;">
+      <span class="eyebrow">Get in touch</span>
+      <h1 class="section-title">Tell us about your project</h1>
+      <p style="color: rgba(255,255,255,0.65); margin:0;">
+        Send a message and we'll follow up with next steps &mdash; or sign in to submit a formal order request directly.
+      </p>
+    </div>
+
+    <div class="contact-layout">
+      <div class="card">
+        <% if (sent) { %>
+          <div class="alert alert-success" role="status">Thanks &mdash; your message has been sent. We'll be in touch soon.</div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-error" role="alert"><%= error %></div>
+        <% } %>
+
+        <form method="POST" action="/contact" novalidate>
+          <div class="form-group">
+            <label for="contact-name">Name</label>
+            <input id="contact-name" type="text" name="name" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="contact-email">Email</label>
+            <input id="contact-email" type="email" name="email" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" required placeholder="What are you looking to build?"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Send message</button>
+        </form>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: var(--space-6);">Other ways to reach us</h3>
+        <ul class="contact-info-list">
+          <li>
+            <strong>Email</strong>
+            <a href="mailto:hello@devmatrix.local">hello@devmatrix.local</a>
+          </li>
+          <li>
+            <strong>WhatsApp</strong>
+            Use the chat button in the bottom-right corner for a quick reply.
+          </li>
+          <li>
+            <strong>Client portal</strong>
+            Already working with us? <a href="/login">Log in</a> to message us through your order.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/whatsapp-widget', { user }) %>
+<%- include('partials/footer') %>

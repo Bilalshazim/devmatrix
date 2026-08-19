@@ -1,0 +1,187 @@
+<%- include('partials/header', { title, user }) %>
+
+<%
+function statusClass(status) {
+  return 'badge-' + String(status).toLowerCase().replace(/\s+/g, '-');
+}
+%>
+
+<div class="container dashboard">
+  <h1>Admin dashboard</h1>
+  <p class="lede">Manage the order queue, approve pricing, track progress, and issue invoices.</p>
+
+  <div class="section">
+    <div class="section-title">Order queue</div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Client</th>
+            <th>Details</th>
+            <th>Status</th>
+            <th>Price approval</th>
+            <th>Progress</th>
+            <th>Invoice / Payoneer</th>
+            <th>Deliverable</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach((order) => { %>
+            <tr>
+              <td>
+                <strong>#<%= order.id %></strong><br />
+                <%= order.service_type %><br />
+                <span class="order-meta"><%= new Date(order.created_at).toLocaleDateString() %></span>
+              </td>
+              <td>
+                <%= order.client_name %><br />
+                <span class="order-meta"><%= order.client_email %></span>
+              </td>
+              <td style="max-width:220px;">
+                <%= order.project_details %>
+                <br />
+                <span class="badge <%= statusClass(order.status) %>"><%= order.status %></span>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/status">
+                  <select name="status">
+                    <% statuses.forEach((s) => { %>
+                      <option value="<%= s %>" <%= s === order.status ? 'selected' : '' %>><%= s %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit">Set</button>
+                </form>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/approve">
+                  <input type="number" min="0" step="1" name="budget" placeholder="Price" value="<%= order.budget || '' %>" required />
+                  <button type="submit">Approve</button>
+                </form>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/progress">
+                  <input type="range" min="0" max="100" name="progress_percentage" value="<%= order.progress_percentage %>" oninput="this.nextElementSibling.textContent = this.value + '%'" />
+                  <span class="progress-label"><%= order.progress_percentage %>%</span>
+                  <input type="text" name="milestone_title" placeholder="Milestone (optional)" style="width:110px;" />
+                  <button type="submit">Update</button>
+                </form>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/invoice">
+                  <input type="number" min="0" step="1" name="amount" placeholder="Amount" required style="width:80px;" />
+                  <input type="text" name="payoneer_link" placeholder="Payoneer link" style="width:130px;" required />
+                  <button type="submit">Generate</button>
+                </form>
+                <% (invoicesByOrder[order.id] || []).forEach((inv) => { %>
+                  <div class="order-meta" style="margin-top:6px;">
+                    $<%= inv.amount %> &middot; <span class="badge <%= statusClass(inv.status) %>"><%= inv.status %></span>
+                    <% if (inv.status === 'Unpaid') { %>
+                      <form method="POST" action="/admin/invoices/<%= inv.id %>/paid" style="display:inline;">
+                        <button type="submit" style="border:none;background:none;color:var(--color-primary);cursor:pointer;">mark paid</button>
+                      </form>
+                    <% } %>
+                  </div>
+                <% }) %>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/deliverables" enctype="multipart/form-data">
+                  <input type="file" name="deliverable" required style="width:130px;" />
+                  <button type="submit">Upload</button>
+                </form>
+              </td>
+              <td>
+                <form class="inline-form" method="POST" action="/admin/orders/<%= order.id %>/notes">
+                  <input type="text" name="admin_notes" placeholder="Note to client" value="<%= order.admin_notes || '' %>" style="width:140px;" />
+                  <button type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Revision requests</div>
+    <div class="card">
+      <% if (!revisions.length) { %>
+        <p class="empty-state">No revision requests.</p>
+      <% } else { %>
+        <% revisions.forEach((r) => { %>
+          <div class="revision-row">
+            <div>
+              <div>Order #<%= r.order_id %> &middot; <%= r.service_type %></div>
+              <div class="order-meta"><%= r.client_feedback %></div>
+              <div class="order-meta"><%= new Date(r.created_at).toLocaleDateString() %><% if (r.attachment_path) { %> &middot; <a href="<%= r.attachment_path %>" target="_blank">attachment</a><% } %></div>
+            </div>
+            <form class="inline-form" method="POST" action="/admin/revisions/<%= r.id %>/status">
+              <select name="status">
+                <% ['Requested', 'In Progress', 'Resolved'].forEach((s) => { %>
+                  <option value="<%= s %>" <%= s === r.status ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+              <button type="submit">Set</button>
+            </form>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Contact form messages</div>
+    <div class="card">
+      <% if (!messages.length) { %>
+        <p class="empty-state">No messages yet.</p>
+      <% } else { %>
+        <% messages.forEach((m) => { %>
+          <div class="revision-row">
+            <div>
+              <div><strong><%= m.name %></strong> &middot; <a href="mailto:<%= m.email %>"><%= m.email %></a></div>
+              <div class="order-meta"><%= m.message %></div>
+              <div class="order-meta"><%= new Date(m.created_at).toLocaleString() %></div>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Site reviews</div>
+    <div class="card">
+      <form class="inline-form" method="POST" action="/admin/reviews" style="margin-bottom: var(--space-8); flex-wrap: wrap;">
+        <input type="text" name="client_name" placeholder="Client name" required style="width:160px;" />
+        <input type="text" name="service_type" placeholder="Service (optional)" style="width:150px;" />
+        <select name="rating">
+          <% [5,4,3,2,1].forEach((r) => { %>
+            <option value="<%= r %>"><%= r %> star<%= r === 1 ? '' : 's' %></option>
+          <% }) %>
+        </select>
+        <input type="text" name="review_text" placeholder="Review text" required style="width:260px;" />
+        <button type="submit">Add review</button>
+      </form>
+
+      <% if (!siteReviews.length) { %>
+        <p class="empty-state">No reviews yet.</p>
+      <% } else { %>
+        <% siteReviews.forEach((r) => { %>
+          <div class="revision-row">
+            <div>
+              <div><strong><%= r.client_name %></strong><% if (r.service_type) { %> &middot; <%= r.service_type %><% } %> &middot; <%= r.rating %>&#9733;</div>
+              <div class="order-meta"><%= r.review_text %></div>
+            </div>
+            <form method="POST" action="/admin/reviews/<%= r.id %>/delete">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

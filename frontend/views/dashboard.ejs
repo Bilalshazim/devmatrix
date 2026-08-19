@@ -1,0 +1,168 @@
+<%- include('partials/header', { title, user }) %>
+
+<%
+function statusClass(status) {
+  return 'badge-' + String(status).toLowerCase().replace(/\s+/g, '-');
+}
+%>
+
+<div class="container dashboard">
+  <h1>Welcome back, <%= user.name %></h1>
+  <p class="lede">Track your orders, pay invoices, and request revisions all in one place.</p>
+
+  <div class="grid">
+    <!-- New order -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>Start a new order</h2>
+      <form method="POST" action="/orders">
+        <div class="service-tabs" id="service-tabs">
+          <% services.forEach((s, i) => { %>
+            <button type="button" class="service-tab<%= i === 0 ? ' active' : '' %>" data-value="<%= s.title %>">
+              <%= s.title %>
+            </button>
+          <% }) %>
+        </div>
+        <input type="hidden" name="service_type" id="service_type" value="<%= services.length ? services[0].title : '' %>" />
+
+        <div class="form-group">
+          <label for="project_details">Project details</label>
+          <textarea id="project_details" name="project_details" required placeholder="Describe what you need built or changed..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="budget">Your budget (optional, USD)</label>
+          <input id="budget" type="number" min="0" step="1" name="budget" placeholder="e.g. 500" />
+        </div>
+        <button class="btn btn-primary" type="submit">Submit order request</button>
+      </form>
+    </div>
+
+    <!-- My orders -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>My orders</h2>
+      <% if (!orders.length) { %>
+        <p class="empty-state">You haven't placed any orders yet. Submit one above to get started.</p>
+      <% } else { %>
+        <% orders.forEach((order) => { %>
+          <div class="order-item">
+            <div class="order-head">
+              <div>
+                <div class="order-title"><%= order.service_type %> &middot; #<%= order.id %></div>
+                <div class="order-meta">Submitted <%= new Date(order.created_at).toLocaleDateString() %><% if (order.budget) { %> &middot; Budget: $<%= order.budget %><% } %></div>
+              </div>
+              <span class="badge <%= statusClass(order.status) %>"><%= order.status %></span>
+            </div>
+            <p class="order-meta"><%= order.project_details %></p>
+            <% if (order.admin_notes) { %>
+              <p class="order-meta"><strong>Note from DevMatrix:</strong> <%= order.admin_notes %></p>
+            <% } %>
+
+            <div class="progress-track">
+              <div class="progress-fill" style="width: <%= order.progress_percentage %>%;"></div>
+            </div>
+            <div class="progress-label"><%= order.progress_percentage %>% complete</div>
+
+            <% const milestones = milestonesByOrder[order.id] || []; %>
+            <% if (milestones.length) { %>
+              <ul class="milestone-list">
+                <% milestones.forEach((m) => { %>
+                  <li><%= m.status_title %> (<%= m.progress_percentage %>%)<% if (m.description) { %> &mdash; <%= m.description %><% } %></li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- Invoices -->
+    <div class="card">
+      <h2>Invoices</h2>
+      <% if (!invoices.length) { %>
+        <p class="empty-state">No invoices yet.</p>
+      <% } else { %>
+        <% invoices.forEach((inv) => { %>
+          <div class="invoice-row">
+            <div>
+              <div><%= inv.service_type %> &middot; $<%= inv.amount %></div>
+              <div class="order-meta">Issued <%= new Date(inv.issued_date).toLocaleDateString() %></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge <%= statusClass(inv.status) %>"><%= inv.status %></span>
+              <% if (inv.status === 'Unpaid' && inv.payoneer_link) { %>
+                <a href="<%= inv.payoneer_link %>" target="_blank" rel="noopener noreferrer">
+                  <button class="btn-pay" type="button">Pay with Payoneer</button>
+                </a>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- Deliverables -->
+    <div class="card">
+      <h2>Deliverables vault</h2>
+      <% if (!deliverables.length) { %>
+        <p class="empty-state">Nothing delivered yet.</p>
+      <% } else { %>
+        <% deliverables.forEach((d) => { %>
+          <div class="deliverable-row">
+            <div>
+              <div><%= d.file_name %></div>
+              <div class="order-meta"><%= d.service_type %> &middot; <%= new Date(d.uploaded_at).toLocaleDateString() %></div>
+            </div>
+            <a href="<%= d.file_path %>" download>
+              <button class="btn-download" type="button">Download</button>
+            </a>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- Revision request -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>Request a revision</h2>
+      <% if (!orders.length) { %>
+        <p class="empty-state">Place an order first to request revisions on it.</p>
+      <% } else { %>
+        <form method="POST" action="/orders/revisions" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="order_id">Order</label>
+            <select id="order_id" name="order_id" required>
+              <% orders.forEach((order) => { %>
+                <option value="<%= order.id %>"><%= order.service_type %> &middot; #<%= order.id %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="client_feedback">What needs to change?</label>
+            <textarea id="client_feedback" name="client_feedback" required placeholder="Describe the revision you'd like..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="attachment">Attach a file (optional)</label>
+            <input id="attachment" type="file" name="attachment" />
+          </div>
+          <button class="btn btn-primary" type="submit">Submit revision request</button>
+        </form>
+      <% } %>
+
+      <% if (revisions.length) { %>
+        <div class="section">
+          <div class="section-title" style="font-size:14px;">Revision history</div>
+          <% revisions.forEach((r) => { %>
+            <div class="revision-row">
+              <div>
+                <div><%= r.service_type %>: <%= r.client_feedback %></div>
+                <div class="order-meta"><%= new Date(r.created_at).toLocaleDateString() %><% if (r.attachment_path) { %> &middot; <a href="<%= r.attachment_path %>" target="_blank">attachment</a><% } %></div>
+              </div>
+              <span class="badge <%= statusClass(r.status) %>"><%= r.status %></span>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/whatsapp-widget', { user }) %>
+<%- include('partials/footer') %>

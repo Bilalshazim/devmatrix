@@ -1,0 +1,47 @@
+<%- include('partials/header', { title, user, activeNav: 'services' }) %>
+
+<section class="section section-tint-blue">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">What we build</span>
+      <h1 class="section-title">Services &amp; pricing</h1>
+      <p style="color: rgba(255,255,255,0.65); margin: 0;">
+        Starting prices below &mdash; every project gets a firm quote before work begins.
+        Not sure which fits? <a href="/contact">Get in touch</a>.
+      </p>
+    </div>
+
+    <% if (!services.length) { %>
+      <p class="empty-state" style="text-align:center;">Services are being updated. Check back shortly.</p>
+    <% } else { %>
+      <div class="grid">
+        <% services.forEach((service) => { %>
+          <div class="service-card">
+            <span class="category-tag"><%= service.category %></span>
+            <h3><%= service.title %></h3>
+            <p><%= service.description %></p>
+            <div class="price-row">
+              <span class="price">$<%= Number(service.base_price).toFixed(0) %><span> starting</span></span>
+              <a href="/login"><button class="btn btn-primary btn-sm" type="button">Order now</button></a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: var(--space-11);">
+      <h2 style="margin-bottom: var(--space-6);">Want a preview before you order?</h2>
+      <p style="color: rgba(255,255,255,0.65); max-width: 480px; margin: 0 auto var(--space-8);">
+        Browse starting-point templates for each service category.
+      </p>
+      <a href="/templates"><button class="btn btn-secondary" type="button">View templates</button></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/footer') %>

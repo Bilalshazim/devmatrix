@@ -1,0 +1,12 @@
+<%- include('partials/header', { title, user: typeof user !== 'undefined' ? user : null }) %>
+
+<div class="container">
+  <div class="dashboard" style="text-align:center; padding-top:80px;">
+    <img src="/icons/logo.png" alt="DevMatrix" style="height:48px;width:48px;border-radius:10px;margin-bottom:18px;" onerror="this.style.display='none'" />
+    <h1><%= title %></h1>
+    <p class="lede"><%= message %></p>
+    <a href="/"><button class="btn btn-secondary" type="button">Go home</button></a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

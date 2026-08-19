@@ -1,0 +1,150 @@
+<%- include('partials/header', { title, user, activeNav: 'home' }) %>
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Web development &middot; CRM &middot; admin panels</span>
+    <h1>Ship your next website, CRM, or admin panel without the back-and-forth.</h1>
+    <p class="lede">
+      Submit a project, get transparent pricing, and track every milestone from a single client
+      portal &mdash; from kickoff to delivery.
+    </p>
+    <div class="hero-actions">
+      <a href="/login"><button class="btn btn-primary" type="button">Get started</button></a>
+      <a href="/services"><button class="btn btn-secondary" type="button">See services</button></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint-blue">
+  <div class="container">
+    <div class="teaser-head">
+      <div>
+        <span class="eyebrow">What we build</span>
+        <h2 class="section-title">Popular services</h2>
+      </div>
+      <a href="/services"><button class="btn btn-secondary btn-sm" type="button">View all services</button></a>
+    </div>
+
+    <% if (!services.length) { %>
+      <p class="empty-state">Services are being updated. Check back shortly.</p>
+    <% } else { %>
+      <div class="grid">
+        <% services.forEach((service) => { %>
+          <div class="service-card">
+            <span class="category-tag"><%= service.category %></span>
+            <h3><%= service.title %></h3>
+            <p><%= service.description %></p>
+            <div class="price-row">
+              <span class="price">$<%= Number(service.base_price).toFixed(0) %><span> starting</span></span>
+              <a href="/login"><button class="btn btn-primary btn-sm" type="button">Order now</button></a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section-tint-amber">
+  <div class="container">
+    <div class="teaser-head">
+      <div>
+        <span class="eyebrow">Starting points</span>
+        <h2 class="section-title">Browse templates</h2>
+      </div>
+      <a href="/templates"><button class="btn btn-secondary btn-sm" type="button">View all templates</button></a>
+    </div>
+    <p style="color: rgba(255,255,255,0.65); max-width: 560px; margin: calc(-1 * var(--space-6)) 0 var(--space-9);">
+      Ready-made layouts for websites, admin panels, and CRMs &mdash; every one gets customized to your project.
+    </p>
+    <div style="display:flex; gap: var(--space-7); flex-wrap: wrap;">
+      <div class="template-card accent-blue" style="flex: 1; min-width: 220px;">
+        <div class="template-icon">S</div>
+        <span class="category-tag">New Website</span>
+        <h3>SaaS Landing</h3>
+        <p>Hero, pricing, and feature-grid layout built for product launches.</p>
+      </div>
+      <div class="template-card accent-amber" style="flex: 1; min-width: 220px;">
+        <div class="template-icon">A</div>
+        <span class="category-tag">Admin Panel</span>
+        <h3>Analytics Dashboard</h3>
+        <p>Charts, tables, and filters for internal reporting tools.</p>
+      </div>
+      <div class="template-card accent-green" style="flex: 1; min-width: 220px;">
+        <div class="template-icon">S</div>
+        <span class="category-tag">CRM</span>
+        <h3>Sales Pipeline CRM</h3>
+        <p>Kanban-style deal stages with contact and activity tracking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (reviews.length) { %>
+<section class="section section-tint-green">
+  <div class="container">
+    <div class="teaser-head">
+      <div>
+        <span class="eyebrow">Client feedback</span>
+        <h2 class="section-title">What clients say</h2>
+      </div>
+      <a href="/reviews"><button class="btn btn-secondary btn-sm" type="button">Read all reviews</button></a>
+    </div>
+    <div class="grid">
+      <% reviews.forEach((r) => { %>
+        <div class="review-card">
+          <span class="star-rating" aria-label="<%= r.rating %> out of 5 stars">
+            <% for (let i = 1; i <= 5; i++) { %><span class="<%= i <= r.rating ? 'star-filled' : 'star-empty' %>">&#9733;</span><% } %>
+          </span>
+          <p class="quote">&ldquo;<%= r.review_text %>&rdquo;</p>
+          <div class="review-author">
+            <strong><%= r.client_name %></strong>
+            <% if (r.service_type) { %><span class="review-service"><%= r.service_type %></span><% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2 class="section-title">From request to delivery</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-index">1</div>
+        <h3>Submit your project</h3>
+        <p>Tell us what you need built or changed, and your budget expectations.</p>
+      </div>
+      <div class="step">
+        <div class="step-index">2</div>
+        <h3>Get a firm quote</h3>
+        <p>We review, price it, and you approve before any work starts.</p>
+      </div>
+      <div class="step">
+        <div class="step-index">3</div>
+        <h3>Track progress live</h3>
+        <p>Watch milestones update in your dashboard, pay invoices, and download deliverables.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: var(--space-11);">
+      <h2 style="margin-bottom: var(--space-6);">Ready to start your project?</h2>
+      <p style="color: rgba(255,255,255,0.65); max-width: 520px; margin: 0 auto var(--space-8);">
+        Create a free account and submit your first order in minutes.
+      </p>
+      <a href="/login"><button class="btn btn-primary" type="button">Get started</button></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/footer') %>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> · DevMatrix</title>
+  <link rel="icon" href="/icons/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <% if (typeof extraCss !== 'undefined' && extraCss) { %>
+    <link rel="stylesheet" href="<%= extraCss %>" />
+  <% } %>
+</head>
+<body>
+  <canvas id="tech-bg" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <img src="/icons/logo.png" alt="DevMatrix logo" onerror="this.style.visibility='hidden'" />
+      DevMatrix
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="/" <%= typeof activeNav !== 'undefined' && activeNav === 'home' ? 'aria-current="page"' : '' %>>Home</a></li>
+      <li><a href="/services" <%= typeof activeNav !== 'undefined' && activeNav === 'services' ? 'aria-current="page"' : '' %>>Services</a></li>
+      <li><a href="/templates" <%= typeof activeNav !== 'undefined' && activeNav === 'templates' ? 'aria-current="page"' : '' %>>Templates</a></li>
+      <li><a href="/reviews" <%= typeof activeNav !== 'undefined' && activeNav === 'reviews' ? 'aria-current="page"' : '' %>>Reviews</a></li>
+      <li><a href="/about" <%= typeof activeNav !== 'undefined' && activeNav === 'about' ? 'aria-current="page"' : '' %>>About</a></li>
+      <li><a href="/contact" <%= typeof activeNav !== 'undefined' && activeNav === 'contact' ? 'aria-current="page"' : '' %>>Contact</a></li>
+    </ul>
+
+    <% if (typeof user !== 'undefined' && user) { %>
+      <div class="nav-user">
+        <% if (user.avatar_url) { %>
+          <img src="<%= user.avatar_url %>" alt="" />
+        <% } %>
+        <span class="user-name"><%= user.name %> &middot; <%= user.role %></span>
+        <a href="<%= user.role === 'admin' ? '/admin' : '/dashboard' %>">
+          <button class="btn btn-secondary btn-sm" type="button"><%= user.role === 'admin' ? 'Admin' : 'Dashboard' %></button>
+        </a>
+        <a href="/logout"><button class="btn-logout" type="button">Logout</button></a>
+      </div>
+    <% } else { %>
+      <div class="nav-user">
+        <a href="/login"><button class="btn btn-secondary btn-sm" type="button">Log in</button></a>
+        <a href="/login"><button class="btn btn-primary btn-sm" type="button">Get started</button></a>
+      </div>
+    <% } %>
+  </nav>
+  <main id="main-content">

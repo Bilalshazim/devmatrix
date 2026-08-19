@@ -1,0 +1,41 @@
+<%- include('partials/header', { title, user, activeNav: 'templates' }) %>
+
+<section class="section section-tint-amber">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Starting points</span>
+      <h1 class="section-title">Templates</h1>
+      <p style="color: rgba(255,255,255,0.65); margin: 0;">
+        Pick a starting layout for your project &mdash; every build is customized from there,
+        not shipped as-is.
+      </p>
+    </div>
+
+    <div class="grid">
+      <% templates.forEach((tpl) => { %>
+        <div class="template-card accent-<%= tpl.accent %>">
+          <div class="template-icon"><%= tpl.name.charAt(0) %></div>
+          <span class="category-tag"><%= tpl.category %></span>
+          <h3><%= tpl.name %></h3>
+          <p><%= tpl.description %></p>
+          <a href="/login"><button class="btn btn-secondary btn-sm" type="button">Use this template</button></a>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: var(--space-11);">
+      <h2 style="margin-bottom: var(--space-6);">Need something custom?</h2>
+      <p style="color: rgba(255,255,255,0.65); max-width: 480px; margin: 0 auto var(--space-8);">
+        Templates are a starting point &mdash; tell us your requirements and we'll scope a custom build.
+      </p>
+      <a href="/contact"><button class="btn btn-primary" type="button">Contact us</button></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/footer') %>

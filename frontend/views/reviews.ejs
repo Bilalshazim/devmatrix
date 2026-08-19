@@ -1,0 +1,47 @@
+<%- include('partials/header', { title, user, activeNav: 'reviews' }) %>
+
+<section class="section section-tint-green">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Client feedback</span>
+      <h1 class="section-title">Reviews</h1>
+      <p style="color: rgba(255,255,255,0.65); margin: 0;">
+        What clients say after working with us.
+      </p>
+    </div>
+
+    <% if (!reviews.length) { %>
+      <p class="empty-state" style="text-align:center;">No reviews published yet.</p>
+    <% } else { %>
+      <div class="grid">
+        <% reviews.forEach((r) => { %>
+          <div class="review-card">
+            <span class="star-rating" aria-label="<%= r.rating %> out of 5 stars">
+              <% for (let i = 1; i <= 5; i++) { %><span class="<%= i <= r.rating ? 'star-filled' : 'star-empty' %>">&#9733;</span><% } %>
+            </span>
+            <p class="quote">&ldquo;<%= r.review_text %>&rdquo;</p>
+            <div class="review-author">
+              <strong><%= r.client_name %></strong>
+              <% if (r.service_type) { %><span class="review-service"><%= r.service_type %></span><% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: var(--space-11);">
+      <h2 style="margin-bottom: var(--space-6);">Ready to start your project?</h2>
+      <p style="color: rgba(255,255,255,0.65); max-width: 480px; margin: 0 auto var(--space-8);">
+        Join our clients and get a firm quote before any work begins.
+      </p>
+      <a href="/login"><button class="btn btn-primary" type="button">Get started</button></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/footer') %>

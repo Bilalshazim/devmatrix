@@ -1,0 +1,22 @@
+{
+  "name": "devmatrix-backend",
+  "version": "1.0.0",
+  "description": "DevMatrix - Client Portal & Order Management Platform (backend)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0",
+    "dotenv": "^16.4.5",
+    "express-session": "^1.18.0",
+    "bcrypt": "^5.1.1",
+    "ejs": "^3.1.10",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5"
+  }
+}
