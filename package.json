@@ -1,0 +1,12 @@
+{
+  "name": "devmatrix",
+  "private": true,
+  "description": "DevMatrix monorepo root — delegates build/start to backend/, which serves frontend/ and icons/ as siblings.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm install --prefix backend",
+    "start": "npm start --prefix backend"
+  }
+}

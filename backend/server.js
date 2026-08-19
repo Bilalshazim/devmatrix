@@ -3,6 +3,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const cors = require('cors');
 const passport = require('./config/passport');
 
@@ -13,6 +14,26 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+// Behind Railway's (or any) reverse proxy, so express-session can tell the
+// connection is HTTPS and set secure cookies correctly.
+if (IS_PRODUCTION) {
+  app.set('trust proxy', 1);
+}
+
+const sessionStore = new MySQLStore({
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT || 3306,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  createDatabaseTable: true,
+  schema: {
+    tableName: 'sessions',
+    columnNames: { session_id: 'session_id', expires: 'expires', data: 'data' }
+  }
+});
 
 // View engine: EJS templates live in frontend/views
 app.set('view engine', 'ejs');
@@ -30,9 +51,14 @@ app.use(express.json());
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'devmatrix_dev_secret',
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 24 } // 1 day
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24, // 1 day
+      secure: IS_PRODUCTION,
+      sameSite: 'lax'
+    }
   })
 );
 
